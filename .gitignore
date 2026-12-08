@@ -1,0 +1,27 @@
+# 凭据与本地环境
+*.env
+.env*
+secrets/
+*.pem
+*.key
+id_rsa*
+
+# 运行时产物
+*.log
+*.pid
+*.db
+backup/
+*.bak.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
