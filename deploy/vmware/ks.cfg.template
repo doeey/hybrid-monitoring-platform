@@ -1,0 +1,58 @@
+# ============================================================
+# kickstart 模板：openEuler 24.03 LTS 无人值守安装
+# 占位符：$Name（主机名）、__ROOT_PASSWORD__（口令，本地维护，勿入库）
+# 该文件由 build-vms.ps1 渲染后打成卷标 OEMDRV 的 ISO 供 anaconda 读取
+# ============================================================
+#version=RHEL9
+lang zh_CN.UTF-8
+keyboard us
+timezone Asia/Shanghai
+
+# 账号：口令必须本地替换，仓库里不保留明文
+rootpw --plaintext __ROOT_PASSWORD__
+user --name=ops --password=__ROOT_PASSWORD__ --plaintext --groups=wheel
+
+# 网络：DHCP + 固定主机名（主机名是监控系统的核心身份标识，必须唯一）
+network --bootproto=dhcp --hostname=$Name
+firewall --enabled --service=ssh
+selinux --permissive
+services --enabled=sshd,NetworkManager,chronyd,firewalld
+firstboot --disable
+bootloader --location=mbr --timeout=3
+zerombr
+clearpart --all --initlabel
+autopart --type=lvm
+reboot --eject
+
+%packages
+@^minimal-environment
+openssh-server
+openssh-clients
+net-tools
+vim-enhanced
+wget
+curl
+tar
+chrony
+firewalld
+%end
+
+%post --log=/root/ks-post.log
+# 1) 注入 SSH 公钥，装完即免密登录
+mkdir -p /home/ops/.ssh /root/.ssh
+echo "__SSH_PUBKEY__" > /home/ops/.ssh/authorized_keys
+echo "__SSH_PUBKEY__" > /root/.ssh/authorized_keys
+chmod 700 /home/ops/.ssh /root/.ssh
+chmod 600 /home/ops/.ssh/authorized_keys /root/.ssh/authorized_keys
+chown -R ops:ops /home/ops/.ssh
+
+# 2) ops 免密 sudo，方便批量运维
+echo "ops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ops
+chmod 440 /etc/sudoers.d/ops
+
+# 3) 登录横幅标识机器角色
+echo "$Name lab node ready" > /etc/motd
+
+# 4) 时间同步：时序数据的前提
+systemctl enable chronyd
+%end
