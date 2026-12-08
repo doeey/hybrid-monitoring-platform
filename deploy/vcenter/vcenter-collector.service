@@ -1,0 +1,24 @@
+[Unit]
+Description=vSphere metrics collector (SOAP/REST -> InfluxDB)
+After=network.target vcsim.service influxd.service
+Wants=vcsim.service
+
+[Service]
+Type=simple
+User=ops
+Environment=VC_HOST=127.0.0.1
+Environment=VC_PORT=8989
+Environment=VC_USER=user
+Environment=VC_PASS=pass
+Environment=VC_SCHEME=https
+Environment=INFLUX_URL=http://127.0.0.1:8086
+Environment=INFLUX_DB=monitor_db
+Environment=INTERVAL=30
+ExecStart=/usr/bin/python3 /opt/vsphere-collector/collector.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

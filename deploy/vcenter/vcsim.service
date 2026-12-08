@@ -1,0 +1,16 @@
+[Unit]
+Description=vCenter Simulator (vcsim) - 混合IT仿真环境
+Documentation=https://github.com/vmware/govmomi
+After=network.target
+
+[Service]
+Type=simple
+User=ops
+ExecStart=/opt/vcsim/vcsim -l 127.0.0.1:8989 -dc 1 -cluster 1 -host 3 -vm 4 -ds 2 -pool 1
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
